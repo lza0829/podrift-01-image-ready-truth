@@ -8,19 +8,22 @@ export default function Pods() {
     <>
       <div className="hero">
         <h1>舱体</h1>
-        <p>主舱登记、旁挂 sidecar、运行态与探针旁读。</p>
+        <p>主舱登记、旁挂 sidecar、运行态与探针旁读。镜像列只认 image_id 对应的物化就绪戳。</p>
       </div>
       <div className="panel">
         <table>
           <thead>
-            <tr><th>舱</th><th>镜像</th><th>拉取</th><th>运行</th><th>sidecar</th><th>配额</th><th>探针</th></tr>
+            <tr><th>舱</th><th>当前镜像</th><th>就绪戳 / 拉取</th><th>运行</th><th>sidecar</th><th>配额</th><th>探针</th></tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id}>
                 <td>{r.name}</td>
-                <td>{r.image_name}:{r.image_tag}</td>
-                <td>{r.pull_state}</td>
+                <td>#{r.image_id} {r.image_name}:{r.image_tag}</td>
+                <td>
+                  <span className={`tag ${r.image_ready ? "ok" : "warn"}`}>{r.pull_state}</span>
+                  <div className="muted tiny">{r.ready_at || "就绪戳未落成"}</div>
+                </td>
                 <td><span className={`tag ${r.run_state === "运行中" ? "ok" : "warn"}`}>{r.run_state}</span></td>
                 <td>{r.sidecar || "—"}</td>
                 <td>{r.cpu_quota}c / {r.mem_quota_mb}MB</td>
